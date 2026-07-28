@@ -1,0 +1,1855 @@
+{
+ "fylker": [
+  {
+   "id": 42,
+   "name": "Agder"
+  },
+  {
+   "id": 32,
+   "name": "Akershus"
+  },
+  {
+   "id": 33,
+   "name": "Buskerud"
+  },
+  {
+   "id": 56,
+   "name": "Finnmark"
+  },
+  {
+   "id": 34,
+   "name": "Innlandet"
+  },
+  {
+   "id": 15,
+   "name": "Møre og Romsdal"
+  },
+  {
+   "id": 18,
+   "name": "Nordland"
+  },
+  {
+   "id": 3,
+   "name": "Oslo"
+  },
+  {
+   "id": 11,
+   "name": "Rogaland"
+  },
+  {
+   "id": 21,
+   "name": "Svalbard"
+  },
+  {
+   "id": 40,
+   "name": "Telemark"
+  },
+  {
+   "id": 55,
+   "name": "Troms"
+  },
+  {
+   "id": 50,
+   "name": "Trøndelag"
+  },
+  {
+   "id": 39,
+   "name": "Vestfold"
+  },
+  {
+   "id": 46,
+   "name": "Vestland"
+  },
+  {
+   "id": 31,
+   "name": "Østfold"
+  }
+ ],
+ "kommuner": [
+  {
+   "id": 301,
+   "name": "Oslo",
+   "fylke": 3
+  },
+  {
+   "id": 1114,
+   "name": "Bjerkreim",
+   "fylke": 11
+  },
+  {
+   "id": 1145,
+   "name": "Bokn",
+   "fylke": 11
+  },
+  {
+   "id": 1101,
+   "name": "Eigersund",
+   "fylke": 11
+  },
+  {
+   "id": 1122,
+   "name": "Gjesdal",
+   "fylke": 11
+  },
+  {
+   "id": 1106,
+   "name": "Haugesund",
+   "fylke": 11
+  },
+  {
+   "id": 1133,
+   "name": "Hjelmeland",
+   "fylke": 11
+  },
+  {
+   "id": 1119,
+   "name": "Hå",
+   "fylke": 11
+  },
+  {
+   "id": 1149,
+   "name": "Karmøy",
+   "fylke": 11
+  },
+  {
+   "id": 1120,
+   "name": "Klepp",
+   "fylke": 11
+  },
+  {
+   "id": 1144,
+   "name": "Kvitsøy",
+   "fylke": 11
+  },
+  {
+   "id": 1112,
+   "name": "Lund",
+   "fylke": 11
+  },
+  {
+   "id": 1127,
+   "name": "Randaberg",
+   "fylke": 11
+  },
+  {
+   "id": 1108,
+   "name": "Sandnes",
+   "fylke": 11
+  },
+  {
+   "id": 1135,
+   "name": "Sauda",
+   "fylke": 11
+  },
+  {
+   "id": 1111,
+   "name": "Sokndal",
+   "fylke": 11
+  },
+  {
+   "id": 1124,
+   "name": "Sola",
+   "fylke": 11
+  },
+  {
+   "id": 1103,
+   "name": "Stavanger",
+   "fylke": 11
+  },
+  {
+   "id": 1130,
+   "name": "Strand",
+   "fylke": 11
+  },
+  {
+   "id": 1134,
+   "name": "Suldal",
+   "fylke": 11
+  },
+  {
+   "id": 1121,
+   "name": "Time",
+   "fylke": 11
+  },
+  {
+   "id": 1146,
+   "name": "Tysvær",
+   "fylke": 11
+  },
+  {
+   "id": 1151,
+   "name": "Utsira",
+   "fylke": 11
+  },
+  {
+   "id": 1160,
+   "name": "Vindafjord",
+   "fylke": 11
+  },
+  {
+   "id": 1547,
+   "name": "Aukra",
+   "fylke": 15
+  },
+  {
+   "id": 1576,
+   "name": "Aure",
+   "fylke": 15
+  },
+  {
+   "id": 1554,
+   "name": "Averøy",
+   "fylke": 15
+  },
+  {
+   "id": 1578,
+   "name": "Fjord",
+   "fylke": 15
+  },
+  {
+   "id": 1532,
+   "name": "Giske",
+   "fylke": 15
+  },
+  {
+   "id": 1557,
+   "name": "Gjemnes",
+   "fylke": 15
+  },
+  {
+   "id": 1580,
+   "name": "Haram",
+   "fylke": 15
+  },
+  {
+   "id": 1517,
+   "name": "Hareid",
+   "fylke": 15
+  },
+  {
+   "id": 1515,
+   "name": "Herøy",
+   "fylke": 15
+  },
+  {
+   "id": 1579,
+   "name": "Hustadvika",
+   "fylke": 15
+  },
+  {
+   "id": 1505,
+   "name": "Kristiansund",
+   "fylke": 15
+  },
+  {
+   "id": 1506,
+   "name": "Molde",
+   "fylke": 15
+  },
+  {
+   "id": 1539,
+   "name": "Rauma",
+   "fylke": 15
+  },
+  {
+   "id": 1514,
+   "name": "Sande",
+   "fylke": 15
+  },
+  {
+   "id": 1573,
+   "name": "Smøla",
+   "fylke": 15
+  },
+  {
+   "id": 1525,
+   "name": "Stranda",
+   "fylke": 15
+  },
+  {
+   "id": 1531,
+   "name": "Sula",
+   "fylke": 15
+  },
+  {
+   "id": 1563,
+   "name": "Sunndal",
+   "fylke": 15
+  },
+  {
+   "id": 1566,
+   "name": "Surnadal",
+   "fylke": 15
+  },
+  {
+   "id": 1528,
+   "name": "Sykkylven",
+   "fylke": 15
+  },
+  {
+   "id": 1560,
+   "name": "Tingvoll",
+   "fylke": 15
+  },
+  {
+   "id": 1516,
+   "name": "Ulstein",
+   "fylke": 15
+  },
+  {
+   "id": 1511,
+   "name": "Vanylven",
+   "fylke": 15
+  },
+  {
+   "id": 1535,
+   "name": "Vestnes",
+   "fylke": 15
+  },
+  {
+   "id": 1577,
+   "name": "Volda",
+   "fylke": 15
+  },
+  {
+   "id": 1508,
+   "name": "Ålesund",
+   "fylke": 15
+  },
+  {
+   "id": 1520,
+   "name": "Ørsta",
+   "fylke": 15
+  },
+  {
+   "id": 1820,
+   "name": "Alstahaug",
+   "fylke": 18
+  },
+  {
+   "id": 1871,
+   "name": "Andøy",
+   "fylke": 18
+  },
+  {
+   "id": 1839,
+   "name": "Beiarn",
+   "fylke": 18
+  },
+  {
+   "id": 1811,
+   "name": "Bindal",
+   "fylke": 18
+  },
+  {
+   "id": 1804,
+   "name": "Bodø",
+   "fylke": 18
+  },
+  {
+   "id": 1813,
+   "name": "Brønnøy",
+   "fylke": 18
+  },
+  {
+   "id": 1867,
+   "name": "Bø",
+   "fylke": 18
+  },
+  {
+   "id": 1827,
+   "name": "Dønna",
+   "fylke": 18
+  },
+  {
+   "id": 1853,
+   "name": "Evenes",
+   "fylke": 18
+  },
+  {
+   "id": 1841,
+   "name": "Fauske",
+   "fylke": 18
+  },
+  {
+   "id": 1859,
+   "name": "Flakstad",
+   "fylke": 18
+  },
+  {
+   "id": 1838,
+   "name": "Gildeskål",
+   "fylke": 18
+  },
+  {
+   "id": 1825,
+   "name": "Grane",
+   "fylke": 18
+  },
+  {
+   "id": 1866,
+   "name": "Hadsel",
+   "fylke": 18
+  },
+  {
+   "id": 1875,
+   "name": "Hamarøy",
+   "fylke": 18
+  },
+  {
+   "id": 1826,
+   "name": "Hattfjelldal",
+   "fylke": 18
+  },
+  {
+   "id": 1832,
+   "name": "Hemnes",
+   "fylke": 18
+  },
+  {
+   "id": 1818,
+   "name": "Herøy",
+   "fylke": 18
+  },
+  {
+   "id": 1822,
+   "name": "Leirfjord",
+   "fylke": 18
+  },
+  {
+   "id": 1834,
+   "name": "Lurøy",
+   "fylke": 18
+  },
+  {
+   "id": 1851,
+   "name": "Lødingen",
+   "fylke": 18
+  },
+  {
+   "id": 1837,
+   "name": "Meløy",
+   "fylke": 18
+  },
+  {
+   "id": 1874,
+   "name": "Moskenes",
+   "fylke": 18
+  },
+  {
+   "id": 1806,
+   "name": "Narvik",
+   "fylke": 18
+  },
+  {
+   "id": 1828,
+   "name": "Nesna",
+   "fylke": 18
+  },
+  {
+   "id": 1833,
+   "name": "Rana",
+   "fylke": 18
+  },
+  {
+   "id": 1836,
+   "name": "Rødøy",
+   "fylke": 18
+  },
+  {
+   "id": 1856,
+   "name": "Røst",
+   "fylke": 18
+  },
+  {
+   "id": 1840,
+   "name": "Saltdal",
+   "fylke": 18
+  },
+  {
+   "id": 1870,
+   "name": "Sortland",
+   "fylke": 18
+  },
+  {
+   "id": 1848,
+   "name": "Steigen",
+   "fylke": 18
+  },
+  {
+   "id": 1812,
+   "name": "Sømna",
+   "fylke": 18
+  },
+  {
+   "id": 1845,
+   "name": "Sørfold",
+   "fylke": 18
+  },
+  {
+   "id": 1835,
+   "name": "Træna",
+   "fylke": 18
+  },
+  {
+   "id": 1824,
+   "name": "Vefsn",
+   "fylke": 18
+  },
+  {
+   "id": 1815,
+   "name": "Vega",
+   "fylke": 18
+  },
+  {
+   "id": 1860,
+   "name": "Vestvågøy",
+   "fylke": 18
+  },
+  {
+   "id": 1816,
+   "name": "Vevelstad",
+   "fylke": 18
+  },
+  {
+   "id": 1865,
+   "name": "Vågan",
+   "fylke": 18
+  },
+  {
+   "id": 1857,
+   "name": "Værøy",
+   "fylke": 18
+  },
+  {
+   "id": 1868,
+   "name": "Øksnes",
+   "fylke": 18
+  },
+  {
+   "id": 3124,
+   "name": "Aremark",
+   "fylke": 31
+  },
+  {
+   "id": 3107,
+   "name": "Fredrikstad",
+   "fylke": 31
+  },
+  {
+   "id": 3101,
+   "name": "Halden",
+   "fylke": 31
+  },
+  {
+   "id": 3110,
+   "name": "Hvaler",
+   "fylke": 31
+  },
+  {
+   "id": 3118,
+   "name": "Indre Østfold",
+   "fylke": 31
+  },
+  {
+   "id": 3122,
+   "name": "Marker",
+   "fylke": 31
+  },
+  {
+   "id": 3103,
+   "name": "Moss",
+   "fylke": 31
+  },
+  {
+   "id": 3120,
+   "name": "Rakkestad",
+   "fylke": 31
+  },
+  {
+   "id": 3112,
+   "name": "Råde",
+   "fylke": 31
+  },
+  {
+   "id": 3105,
+   "name": "Sarpsborg",
+   "fylke": 31
+  },
+  {
+   "id": 3116,
+   "name": "Skiptvet",
+   "fylke": 31
+  },
+  {
+   "id": 3114,
+   "name": "Våler",
+   "fylke": 31
+  },
+  {
+   "id": 3203,
+   "name": "Asker",
+   "fylke": 32
+  },
+  {
+   "id": 3226,
+   "name": "Aurskog-Høland",
+   "fylke": 32
+  },
+  {
+   "id": 3201,
+   "name": "Bærum",
+   "fylke": 32
+  },
+  {
+   "id": 3240,
+   "name": "Eidsvoll",
+   "fylke": 32
+  },
+  {
+   "id": 3220,
+   "name": "Enebakk",
+   "fylke": 32
+  },
+  {
+   "id": 3214,
+   "name": "Frogn",
+   "fylke": 32
+  },
+  {
+   "id": 3230,
+   "name": "Gjerdrum",
+   "fylke": 32
+  },
+  {
+   "id": 3242,
+   "name": "Hurdal",
+   "fylke": 32
+  },
+  {
+   "id": 3236,
+   "name": "Jevnaker",
+   "fylke": 32
+  },
+  {
+   "id": 3205,
+   "name": "Lillestrøm",
+   "fylke": 32
+  },
+  {
+   "id": 3234,
+   "name": "Lunner",
+   "fylke": 32
+  },
+  {
+   "id": 3222,
+   "name": "Lørenskog",
+   "fylke": 32
+  },
+  {
+   "id": 3238,
+   "name": "Nannestad",
+   "fylke": 32
+  },
+  {
+   "id": 3228,
+   "name": "Nes",
+   "fylke": 32
+  },
+  {
+   "id": 3212,
+   "name": "Nesodden",
+   "fylke": 32
+  },
+  {
+   "id": 3232,
+   "name": "Nittedal",
+   "fylke": 32
+  },
+  {
+   "id": 3207,
+   "name": "Nordre Follo",
+   "fylke": 32
+  },
+  {
+   "id": 3224,
+   "name": "Rælingen",
+   "fylke": 32
+  },
+  {
+   "id": 3209,
+   "name": "Ullensaker",
+   "fylke": 32
+  },
+  {
+   "id": 3216,
+   "name": "Vestby",
+   "fylke": 32
+  },
+  {
+   "id": 3218,
+   "name": "Ås",
+   "fylke": 32
+  },
+  {
+   "id": 3301,
+   "name": "Drammen",
+   "fylke": 33
+  },
+  {
+   "id": 3334,
+   "name": "Flesberg",
+   "fylke": 33
+  },
+  {
+   "id": 3320,
+   "name": "Flå",
+   "fylke": 33
+  },
+  {
+   "id": 3324,
+   "name": "Gol",
+   "fylke": 33
+  },
+  {
+   "id": 3326,
+   "name": "Hemsedal",
+   "fylke": 33
+  },
+  {
+   "id": 3330,
+   "name": "Hol",
+   "fylke": 33
+  },
+  {
+   "id": 3310,
+   "name": "Hole",
+   "fylke": 33
+  },
+  {
+   "id": 3303,
+   "name": "Kongsberg",
+   "fylke": 33
+  },
+  {
+   "id": 3318,
+   "name": "Krødsherad",
+   "fylke": 33
+  },
+  {
+   "id": 3312,
+   "name": "Lier",
+   "fylke": 33
+  },
+  {
+   "id": 3316,
+   "name": "Modum",
+   "fylke": 33
+  },
+  {
+   "id": 3322,
+   "name": "Nesbyen",
+   "fylke": 33
+  },
+  {
+   "id": 3338,
+   "name": "Nore og Uvdal",
+   "fylke": 33
+  },
+  {
+   "id": 3305,
+   "name": "Ringerike",
+   "fylke": 33
+  },
+  {
+   "id": 3336,
+   "name": "Rollag",
+   "fylke": 33
+  },
+  {
+   "id": 3332,
+   "name": "Sigdal",
+   "fylke": 33
+  },
+  {
+   "id": 3328,
+   "name": "Ål",
+   "fylke": 33
+  },
+  {
+   "id": 3314,
+   "name": "Øvre Eiker",
+   "fylke": 33
+  },
+  {
+   "id": 3428,
+   "name": "Alvdal",
+   "fylke": 34
+  },
+  {
+   "id": 3431,
+   "name": "Dovre",
+   "fylke": 34
+  },
+  {
+   "id": 3416,
+   "name": "Eidskog",
+   "fylke": 34
+  },
+  {
+   "id": 3420,
+   "name": "Elverum",
+   "fylke": 34
+  },
+  {
+   "id": 3425,
+   "name": "Engerdal",
+   "fylke": 34
+  },
+  {
+   "id": 3450,
+   "name": "Etnedal",
+   "fylke": 34
+  },
+  {
+   "id": 3429,
+   "name": "Folldal",
+   "fylke": 34
+  },
+  {
+   "id": 3441,
+   "name": "Gausdal",
+   "fylke": 34
+  },
+  {
+   "id": 3407,
+   "name": "Gjøvik",
+   "fylke": 34
+  },
+  {
+   "id": 3446,
+   "name": "Gran",
+   "fylke": 34
+  },
+  {
+   "id": 3417,
+   "name": "Grue",
+   "fylke": 34
+  },
+  {
+   "id": 3403,
+   "name": "Hamar",
+   "fylke": 34
+  },
+  {
+   "id": 3401,
+   "name": "Kongsvinger",
+   "fylke": 34
+  },
+  {
+   "id": 3432,
+   "name": "Lesja",
+   "fylke": 34
+  },
+  {
+   "id": 3405,
+   "name": "Lillehammer",
+   "fylke": 34
+  },
+  {
+   "id": 3434,
+   "name": "Lom",
+   "fylke": 34
+  },
+  {
+   "id": 3412,
+   "name": "Løten",
+   "fylke": 34
+  },
+  {
+   "id": 3451,
+   "name": "Nord-Aurdal",
+   "fylke": 34
+  },
+  {
+   "id": 3436,
+   "name": "Nord-Fron",
+   "fylke": 34
+  },
+  {
+   "id": 3414,
+   "name": "Nord-Odal",
+   "fylke": 34
+  },
+  {
+   "id": 3448,
+   "name": "Nordre Land",
+   "fylke": 34
+  },
+  {
+   "id": 3430,
+   "name": "Os",
+   "fylke": 34
+  },
+  {
+   "id": 3424,
+   "name": "Rendalen",
+   "fylke": 34
+  },
+  {
+   "id": 3439,
+   "name": "Ringebu",
+   "fylke": 34
+  },
+  {
+   "id": 3411,
+   "name": "Ringsaker",
+   "fylke": 34
+  },
+  {
+   "id": 3437,
+   "name": "Sel",
+   "fylke": 34
+  },
+  {
+   "id": 3433,
+   "name": "Skjåk",
+   "fylke": 34
+  },
+  {
+   "id": 3413,
+   "name": "Stange",
+   "fylke": 34
+  },
+  {
+   "id": 3423,
+   "name": "Stor-Elvdal",
+   "fylke": 34
+  },
+  {
+   "id": 3447,
+   "name": "Søndre Land",
+   "fylke": 34
+  },
+  {
+   "id": 3449,
+   "name": "Sør-Aurdal",
+   "fylke": 34
+  },
+  {
+   "id": 3438,
+   "name": "Sør-Fron",
+   "fylke": 34
+  },
+  {
+   "id": 3415,
+   "name": "Sør-Odal",
+   "fylke": 34
+  },
+  {
+   "id": 3426,
+   "name": "Tolga",
+   "fylke": 34
+  },
+  {
+   "id": 3421,
+   "name": "Trysil",
+   "fylke": 34
+  },
+  {
+   "id": 3427,
+   "name": "Tynset",
+   "fylke": 34
+  },
+  {
+   "id": 3454,
+   "name": "Vang",
+   "fylke": 34
+  },
+  {
+   "id": 3452,
+   "name": "Vestre Slidre",
+   "fylke": 34
+  },
+  {
+   "id": 3443,
+   "name": "Vestre Toten",
+   "fylke": 34
+  },
+  {
+   "id": 3435,
+   "name": "Vågå",
+   "fylke": 34
+  },
+  {
+   "id": 3419,
+   "name": "Våler",
+   "fylke": 34
+  },
+  {
+   "id": 3422,
+   "name": "Åmot",
+   "fylke": 34
+  },
+  {
+   "id": 3418,
+   "name": "Åsnes",
+   "fylke": 34
+  },
+  {
+   "id": 3442,
+   "name": "Østre Toten",
+   "fylke": 34
+  },
+  {
+   "id": 3440,
+   "name": "Øyer",
+   "fylke": 34
+  },
+  {
+   "id": 3453,
+   "name": "Øystre Slidre",
+   "fylke": 34
+  },
+  {
+   "id": 3911,
+   "name": "Færder",
+   "fylke": 39
+  },
+  {
+   "id": 3903,
+   "name": "Holmestrand",
+   "fylke": 39
+  },
+  {
+   "id": 3901,
+   "name": "Horten",
+   "fylke": 39
+  },
+  {
+   "id": 3909,
+   "name": "Larvik",
+   "fylke": 39
+  },
+  {
+   "id": 3907,
+   "name": "Sandefjord",
+   "fylke": 39
+  },
+  {
+   "id": 3905,
+   "name": "Tønsberg",
+   "fylke": 39
+  },
+  {
+   "id": 4012,
+   "name": "Bamble",
+   "fylke": 40
+  },
+  {
+   "id": 4016,
+   "name": "Drangedal",
+   "fylke": 40
+  },
+  {
+   "id": 4032,
+   "name": "Fyresdal",
+   "fylke": 40
+  },
+  {
+   "id": 4024,
+   "name": "Hjartdal",
+   "fylke": 40
+  },
+  {
+   "id": 4014,
+   "name": "Kragerø",
+   "fylke": 40
+  },
+  {
+   "id": 4028,
+   "name": "Kviteseid",
+   "fylke": 40
+  },
+  {
+   "id": 4020,
+   "name": "Midt-Telemark",
+   "fylke": 40
+  },
+  {
+   "id": 4030,
+   "name": "Nissedal",
+   "fylke": 40
+  },
+  {
+   "id": 4018,
+   "name": "Nome",
+   "fylke": 40
+  },
+  {
+   "id": 4005,
+   "name": "Notodden",
+   "fylke": 40
+  },
+  {
+   "id": 4001,
+   "name": "Porsgrunn",
+   "fylke": 40
+  },
+  {
+   "id": 4022,
+   "name": "Seljord",
+   "fylke": 40
+  },
+  {
+   "id": 4010,
+   "name": "Siljan",
+   "fylke": 40
+  },
+  {
+   "id": 4003,
+   "name": "Skien",
+   "fylke": 40
+  },
+  {
+   "id": 4026,
+   "name": "Tinn",
+   "fylke": 40
+  },
+  {
+   "id": 4034,
+   "name": "Tokke",
+   "fylke": 40
+  },
+  {
+   "id": 4036,
+   "name": "Vinje",
+   "fylke": 40
+  },
+  {
+   "id": 4203,
+   "name": "Arendal",
+   "fylke": 42
+  },
+  {
+   "id": 4216,
+   "name": "Birkenes",
+   "fylke": 42
+  },
+  {
+   "id": 4220,
+   "name": "Bygland",
+   "fylke": 42
+  },
+  {
+   "id": 4222,
+   "name": "Bykle",
+   "fylke": 42
+  },
+  {
+   "id": 4219,
+   "name": "Evje og Hornnes",
+   "fylke": 42
+  },
+  {
+   "id": 4206,
+   "name": "Farsund",
+   "fylke": 42
+  },
+  {
+   "id": 4207,
+   "name": "Flekkefjord",
+   "fylke": 42
+  },
+  {
+   "id": 4214,
+   "name": "Froland",
+   "fylke": 42
+  },
+  {
+   "id": 4211,
+   "name": "Gjerstad",
+   "fylke": 42
+  },
+  {
+   "id": 4202,
+   "name": "Grimstad",
+   "fylke": 42
+  },
+  {
+   "id": 4226,
+   "name": "Hægebostad",
+   "fylke": 42
+  },
+  {
+   "id": 4218,
+   "name": "Iveland",
+   "fylke": 42
+  },
+  {
+   "id": 4204,
+   "name": "Kristiansand",
+   "fylke": 42
+  },
+  {
+   "id": 4227,
+   "name": "Kvinesdal",
+   "fylke": 42
+  },
+  {
+   "id": 4215,
+   "name": "Lillesand",
+   "fylke": 42
+  },
+  {
+   "id": 4205,
+   "name": "Lindesnes",
+   "fylke": 42
+  },
+  {
+   "id": 4225,
+   "name": "Lyngdal",
+   "fylke": 42
+  },
+  {
+   "id": 4201,
+   "name": "Risør",
+   "fylke": 42
+  },
+  {
+   "id": 4228,
+   "name": "Sirdal",
+   "fylke": 42
+  },
+  {
+   "id": 4213,
+   "name": "Tvedestrand",
+   "fylke": 42
+  },
+  {
+   "id": 4221,
+   "name": "Valle",
+   "fylke": 42
+  },
+  {
+   "id": 4212,
+   "name": "Vegårshei",
+   "fylke": 42
+  },
+  {
+   "id": 4223,
+   "name": "Vennesla",
+   "fylke": 42
+  },
+  {
+   "id": 4217,
+   "name": "Åmli",
+   "fylke": 42
+  },
+  {
+   "id": 4224,
+   "name": "Åseral",
+   "fylke": 42
+  },
+  {
+   "id": 4631,
+   "name": "Alver",
+   "fylke": 46
+  },
+  {
+   "id": 4645,
+   "name": "Askvoll",
+   "fylke": 46
+  },
+  {
+   "id": 4627,
+   "name": "Askøy",
+   "fylke": 46
+  },
+  {
+   "id": 4641,
+   "name": "Aurland",
+   "fylke": 46
+  },
+  {
+   "id": 4625,
+   "name": "Austevoll",
+   "fylke": 46
+  },
+  {
+   "id": 4632,
+   "name": "Austrheim",
+   "fylke": 46
+  },
+  {
+   "id": 4601,
+   "name": "Bergen",
+   "fylke": 46
+  },
+  {
+   "id": 4624,
+   "name": "Bjørnafjorden",
+   "fylke": 46
+  },
+  {
+   "id": 4648,
+   "name": "Bremanger",
+   "fylke": 46
+  },
+  {
+   "id": 4613,
+   "name": "Bømlo",
+   "fylke": 46
+  },
+  {
+   "id": 4619,
+   "name": "Eidfjord",
+   "fylke": 46
+  },
+  {
+   "id": 4611,
+   "name": "Etne",
+   "fylke": 46
+  },
+  {
+   "id": 4633,
+   "name": "Fedje",
+   "fylke": 46
+  },
+  {
+   "id": 4615,
+   "name": "Fitjar",
+   "fylke": 46
+  },
+  {
+   "id": 4646,
+   "name": "Fjaler",
+   "fylke": 46
+  },
+  {
+   "id": 4650,
+   "name": "Gloppen",
+   "fylke": 46
+  },
+  {
+   "id": 4635,
+   "name": "Gulen",
+   "fylke": 46
+  },
+  {
+   "id": 4637,
+   "name": "Hyllestad",
+   "fylke": 46
+  },
+  {
+   "id": 4638,
+   "name": "Høyanger",
+   "fylke": 46
+  },
+  {
+   "id": 4602,
+   "name": "Kinn",
+   "fylke": 46
+  },
+  {
+   "id": 4622,
+   "name": "Kvam",
+   "fylke": 46
+  },
+  {
+   "id": 4617,
+   "name": "Kvinnherad",
+   "fylke": 46
+  },
+  {
+   "id": 4644,
+   "name": "Luster",
+   "fylke": 46
+  },
+  {
+   "id": 4642,
+   "name": "Lærdal",
+   "fylke": 46
+  },
+  {
+   "id": 4634,
+   "name": "Masfjorden",
+   "fylke": 46
+  },
+  {
+   "id": 4629,
+   "name": "Modalen",
+   "fylke": 46
+  },
+  {
+   "id": 4630,
+   "name": "Osterøy",
+   "fylke": 46
+  },
+  {
+   "id": 4623,
+   "name": "Samnanger",
+   "fylke": 46
+  },
+  {
+   "id": 4640,
+   "name": "Sogndal",
+   "fylke": 46
+  },
+  {
+   "id": 4636,
+   "name": "Solund",
+   "fylke": 46
+  },
+  {
+   "id": 4649,
+   "name": "Stad",
+   "fylke": 46
+  },
+  {
+   "id": 4614,
+   "name": "Stord",
+   "fylke": 46
+  },
+  {
+   "id": 4651,
+   "name": "Stryn",
+   "fylke": 46
+  },
+  {
+   "id": 4647,
+   "name": "Sunnfjord",
+   "fylke": 46
+  },
+  {
+   "id": 4612,
+   "name": "Sveio",
+   "fylke": 46
+  },
+  {
+   "id": 4616,
+   "name": "Tysnes",
+   "fylke": 46
+  },
+  {
+   "id": 4618,
+   "name": "Ullensvang",
+   "fylke": 46
+  },
+  {
+   "id": 4620,
+   "name": "Ulvik",
+   "fylke": 46
+  },
+  {
+   "id": 4628,
+   "name": "Vaksdal",
+   "fylke": 46
+  },
+  {
+   "id": 4639,
+   "name": "Vik",
+   "fylke": 46
+  },
+  {
+   "id": 4621,
+   "name": "Voss",
+   "fylke": 46
+  },
+  {
+   "id": 4643,
+   "name": "Årdal",
+   "fylke": 46
+  },
+  {
+   "id": 4626,
+   "name": "Øygarden",
+   "fylke": 46
+  },
+  {
+   "id": 5049,
+   "name": "Flatanger",
+   "fylke": 50
+  },
+  {
+   "id": 5036,
+   "name": "Frosta",
+   "fylke": 50
+  },
+  {
+   "id": 5014,
+   "name": "Frøya",
+   "fylke": 50
+  },
+  {
+   "id": 5045,
+   "name": "Grong",
+   "fylke": 50
+  },
+  {
+   "id": 5055,
+   "name": "Heim",
+   "fylke": 50
+  },
+  {
+   "id": 5056,
+   "name": "Hitra",
+   "fylke": 50
+  },
+  {
+   "id": 5026,
+   "name": "Holtålen",
+   "fylke": 50
+  },
+  {
+   "id": 5046,
+   "name": "Høylandet",
+   "fylke": 50
+  },
+  {
+   "id": 5053,
+   "name": "Inderøy",
+   "fylke": 50
+  },
+  {
+   "id": 5054,
+   "name": "Indre Fosen",
+   "fylke": 50
+  },
+  {
+   "id": 5052,
+   "name": "Leka",
+   "fylke": 50
+  },
+  {
+   "id": 5037,
+   "name": "Levanger",
+   "fylke": 50
+  },
+  {
+   "id": 5042,
+   "name": "Lierne",
+   "fylke": 50
+  },
+  {
+   "id": 5031,
+   "name": "Malvik",
+   "fylke": 50
+  },
+  {
+   "id": 5028,
+   "name": "Melhus",
+   "fylke": 50
+  },
+  {
+   "id": 5034,
+   "name": "Meråker",
+   "fylke": 50
+  },
+  {
+   "id": 5027,
+   "name": "Midtre Gauldal",
+   "fylke": 50
+  },
+  {
+   "id": 5007,
+   "name": "Namsos",
+   "fylke": 50
+  },
+  {
+   "id": 5044,
+   "name": "Namsskogan",
+   "fylke": 50
+  },
+  {
+   "id": 5060,
+   "name": "Nærøysund",
+   "fylke": 50
+  },
+  {
+   "id": 5021,
+   "name": "Oppdal",
+   "fylke": 50
+  },
+  {
+   "id": 5059,
+   "name": "Orkland",
+   "fylke": 50
+  },
+  {
+   "id": 5020,
+   "name": "Osen",
+   "fylke": 50
+  },
+  {
+   "id": 5047,
+   "name": "Overhalla",
+   "fylke": 50
+  },
+  {
+   "id": 5022,
+   "name": "Rennebu",
+   "fylke": 50
+  },
+  {
+   "id": 5061,
+   "name": "Rindal",
+   "fylke": 50
+  },
+  {
+   "id": 5025,
+   "name": "Røros",
+   "fylke": 50
+  },
+  {
+   "id": 5043,
+   "name": "Røyrvik",
+   "fylke": 50
+  },
+  {
+   "id": 5032,
+   "name": "Selbu",
+   "fylke": 50
+  },
+  {
+   "id": 5029,
+   "name": "Skaun",
+   "fylke": 50
+  },
+  {
+   "id": 5041,
+   "name": "Snåsa",
+   "fylke": 50
+  },
+  {
+   "id": 5006,
+   "name": "Steinkjer",
+   "fylke": 50
+  },
+  {
+   "id": 5035,
+   "name": "Stjørdal",
+   "fylke": 50
+  },
+  {
+   "id": 5001,
+   "name": "Trondheim",
+   "fylke": 50
+  },
+  {
+   "id": 5033,
+   "name": "Tydal",
+   "fylke": 50
+  },
+  {
+   "id": 5038,
+   "name": "Verdal",
+   "fylke": 50
+  },
+  {
+   "id": 5058,
+   "name": "Åfjord",
+   "fylke": 50
+  },
+  {
+   "id": 5057,
+   "name": "Ørland",
+   "fylke": 50
+  },
+  {
+   "id": 5532,
+   "name": "Balsfjord",
+   "fylke": 55
+  },
+  {
+   "id": 5520,
+   "name": "Bardu",
+   "fylke": 55
+  },
+  {
+   "id": 5528,
+   "name": "Dyrøy",
+   "fylke": 55
+  },
+  {
+   "id": 5516,
+   "name": "Gratangen",
+   "fylke": 55
+  },
+  {
+   "id": 5503,
+   "name": "Harstad",
+   "fylke": 55
+  },
+  {
+   "id": 5514,
+   "name": "Ibestad",
+   "fylke": 55
+  },
+  {
+   "id": 5534,
+   "name": "Karlsøy",
+   "fylke": 55
+  },
+  {
+   "id": 5510,
+   "name": "Kvæfjord",
+   "fylke": 55
+  },
+  {
+   "id": 5546,
+   "name": "Kvænangen",
+   "fylke": 55
+  },
+  {
+   "id": 5540,
+   "name": "Kåfjord",
+   "fylke": 55
+  },
+  {
+   "id": 5518,
+   "name": "Lavangen",
+   "fylke": 55
+  },
+  {
+   "id": 5536,
+   "name": "Lyngen",
+   "fylke": 55
+  },
+  {
+   "id": 5524,
+   "name": "Målselv",
+   "fylke": 55
+  },
+  {
+   "id": 5544,
+   "name": "Nordreisa",
+   "fylke": 55
+  },
+  {
+   "id": 5522,
+   "name": "Salangen",
+   "fylke": 55
+  },
+  {
+   "id": 5530,
+   "name": "Senja",
+   "fylke": 55
+  },
+  {
+   "id": 5542,
+   "name": "Skjervøy",
+   "fylke": 55
+  },
+  {
+   "id": 5538,
+   "name": "Storfjord",
+   "fylke": 55
+  },
+  {
+   "id": 5526,
+   "name": "Sørreisa",
+   "fylke": 55
+  },
+  {
+   "id": 5512,
+   "name": "Tjeldsund",
+   "fylke": 55
+  },
+  {
+   "id": 5501,
+   "name": "Tromsø",
+   "fylke": 55
+  },
+  {
+   "id": 5601,
+   "name": "Alta",
+   "fylke": 56
+  },
+  {
+   "id": 5630,
+   "name": "Berlevåg",
+   "fylke": 56
+  },
+  {
+   "id": 5632,
+   "name": "Båtsfjord",
+   "fylke": 56
+  },
+  {
+   "id": 5626,
+   "name": "Gamvik",
+   "fylke": 56
+  },
+  {
+   "id": 5603,
+   "name": "Hammerfest",
+   "fylke": 56
+  },
+  {
+   "id": 5616,
+   "name": "Hasvik",
+   "fylke": 56
+  },
+  {
+   "id": 5610,
+   "name": "Karasjok",
+   "fylke": 56
+  },
+  {
+   "id": 5612,
+   "name": "Kautokeino",
+   "fylke": 56
+  },
+  {
+   "id": 5624,
+   "name": "Lebesby",
+   "fylke": 56
+  },
+  {
+   "id": 5614,
+   "name": "Loppa",
+   "fylke": 56
+  },
+  {
+   "id": 5618,
+   "name": "Måsøy",
+   "fylke": 56
+  },
+  {
+   "id": 5636,
+   "name": "Nesseby",
+   "fylke": 56
+  },
+  {
+   "id": 5620,
+   "name": "Nordkapp",
+   "fylke": 56
+  },
+  {
+   "id": 5622,
+   "name": "Porsanger",
+   "fylke": 56
+  },
+  {
+   "id": 5605,
+   "name": "Sør-Varanger",
+   "fylke": 56
+  },
+  {
+   "id": 5628,
+   "name": "Tana",
+   "fylke": 56
+  },
+  {
+   "id": 5607,
+   "name": "Vadsø",
+   "fylke": 56
+  },
+  {
+   "id": 5634,
+   "name": "Vardø",
+   "fylke": 56
+  }
+ ]
+}
