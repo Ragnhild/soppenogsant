@@ -35,6 +35,23 @@ def _as_date_string(value) -> str | None:
     return str(value)
 
 
+# filter.precision is bucketed, not a number of metres: 0 = exact, 1 = 0-10 m,
+# 2 = 10-100 m, 3 = 100-1000 m, 4 = over 1000 m. Asking for "within 100 m"
+# therefore means asking for buckets 0, 1 and 2.
+_PRECISION_BUCKETS = {10: ["0", "1"], 100: ["0", "1", "2"], 1000: ["0", "1", "2", "3"]}
+
+
+def _precision_buckets(max_precision_m: int | None) -> list[str] | None:
+    if max_precision_m is None:
+        return None
+    try:
+        return _PRECISION_BUCKETS[int(max_precision_m)]
+    except (KeyError, TypeError, ValueError):
+        raise ValueError(
+            "precision must be one of 10, 100 or 1000 metres"
+        ) from None
+
+
 @dataclass
 class ObservationFilter:
     """Query filters, expressed in units a human would actually type.
@@ -57,6 +74,7 @@ class ObservationFilter:
     utm33_wkt: str | None = None
     only_with_images: bool = False
     redlist_status: list[str] = field(default_factory=list)
+    max_precision_m: int | None = None
     datasets: list[int] = field(default_factory=list)
 
     def to_params(self) -> dict:
@@ -70,6 +88,7 @@ class ObservationFilter:
             "filter.fromDate": _as_date_string(self.from_date),
             "filter.toDate": _as_date_string(self.to_date),
             "filter.status": self.redlist_status or None,
+            "filter.precision": _precision_buckets(self.max_precision_m),
             "filter.datasets": [str(d) for d in self.datasets] or None,
             "crs": "EPSG:4326",
         }
@@ -89,7 +108,7 @@ class ObservationFilter:
         return not any([
             self.taxon_ids, self.scientific_name_ids, self.taxon_groups, self.counties,
             self.areas, self.from_date, self.to_date, self.bbox, self.wkt, self.utm33_wkt,
-            self.redlist_status, self.datasets,
+            self.redlist_status, self.max_precision_m, self.datasets,
         ])
 
 

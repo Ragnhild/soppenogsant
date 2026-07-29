@@ -69,13 +69,16 @@
         </div>
 
         <div class="field">
-          <label for="limit">Maks antall treff</label>
-          <select id="limit">
-            <option value="200">200</option>
-            <option value="500">500</option>
-            <option value="1000" selected>1000</option>
-            <option value="2500">2500</option>
-            <option value="5000">5000</option>
+          <label for="redlist">Rødlistekategori</label>
+          <select id="redlist">
+            <option value="">Alle arter</option>
+            <option value="redlisted">Alle rødlistede</option>
+            <option value="threatened">Truet (CR, EN, VU)</option>
+            <option value="CR">CR — kritisk truet</option>
+            <option value="EN">EN — sterkt truet</option>
+            <option value="VU">VU — sårbar</option>
+            <option value="NT">NT — nær truet</option>
+            <option value="DD">DD — datamangel</option>
           </select>
         </div>
 
@@ -90,13 +93,59 @@
         </div>
 
         <div class="field">
-          <label for="from">Fra dato</label>
-          <input type="date" id="from">
+          <label for="period">Tidsrom</label>
+          <select id="period">
+            <option value="">Når som helst</option>
+            <option value="7">Siste 7 dager</option>
+            <option value="30">Siste 30 dager</option>
+            <option value="90">Siste 90 dager</option>
+            <option value="year">I år</option>
+            <option value="custom">Egendefinert …</option>
+          </select>
         </div>
 
         <div class="field">
-          <label for="to">Til dato</label>
-          <input type="date" id="to">
+          <label for="fromMonth">Sesong <span class="hint">(uansett år)</span></label>
+          <div class="field-pair">
+            <select id="fromMonth" aria-label="Sesong fra måned"><option value="">Hele året</option></select>
+            <span aria-hidden="true">–</span>
+            <select id="toMonth" aria-label="Sesong til måned"><option value="">Hele året</option></select>
+          </div>
+        </div>
+
+        <div class="field field-full dates" id="customDates" hidden>
+          <div class="field-pair">
+            <label class="inline" for="from">Fra dato</label>
+            <input type="date" id="from">
+            <label class="inline" for="to">Til dato</label>
+            <input type="date" id="to">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="precision">Stedsnøyaktighet</label>
+          <select id="precision">
+            <option value="">Spiller ingen rolle</option>
+            <option value="10">Innenfor 10 m</option>
+            <option value="100">Innenfor 100 m</option>
+            <option value="1000">Innenfor 1 km</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="limit">Maks antall treff</label>
+          <select id="limit">
+            <option value="200">200</option>
+            <option value="500">500</option>
+            <option value="1000" selected>1000</option>
+            <option value="2500">2500</option>
+            <option value="5000">5000</option>
+          </select>
+        </div>
+
+        <div class="field field-full">
+          <label for="place">Funnsted inneholder</label>
+          <input type="text" id="place" placeholder="f.eks. Geitvågen, naturreservat …">
         </div>
 
         <div class="switches field-full">
@@ -105,16 +154,16 @@
             <span class="track" aria-hidden="true"></span>
             <span>Kun funn med bilde</span>
           </label>
-          <label class="switch">
-            <input type="checkbox" id="redlisted">
-            <span class="track" aria-hidden="true"></span>
-            <span>Kun rødlistede arter</span>
-          </label>
+        </div>
+
+        <div class="field-full area-note" id="areaNote" hidden>
+          <span>Avgrenset til området du valgte i kartet.</span>
+          <button type="button" id="clearArea" class="linkish">Fjern</button>
         </div>
 
         <div class="form-actions field-full">
           <button type="submit" id="search" class="primary">Søk</button>
-          <button type="button" id="reset" class="ghost">Nullstill</button>
+          <button type="button" id="clearFilters" class="ghost">Nullstill</button>
         </div>
       </form>
     </div>
@@ -122,10 +171,11 @@
     <div class="wrap presets">
       <span class="presets-label">Prøv et ferdig søk:</span>
       <button type="button" class="chip" data-preset="kantarell-nordland">Kantarell i Nordland</button>
+      <button type="button" class="chip" data-preset="kantarell-presis">Kantarell i Nordland, nøyaktig sted</button>
       <button type="button" class="chip" data-preset="sopp-bodo">All sopp i Bodø</button>
+      <button type="button" class="chip" data-preset="soppsesong">Sopp i Nordland i sesongen</button>
       <button type="button" class="chip" data-preset="steinsopp-trondelag">Steinsopp i Trøndelag</button>
-      <button type="button" class="chip" data-preset="traktkantarell">Traktkantarell i hele landet</button>
-      <button type="button" class="chip" data-preset="rodlistet-sopp">Rødlistet sopp i Nordland</button>
+      <button type="button" class="chip" data-preset="rodlistet-sopp">Truet sopp i Nordland</button>
     </div>
   </section>
 
@@ -152,6 +202,10 @@
         </nav>
 
         <div id="view-map" class="view">
+          <div class="map-toolbar">
+            <button type="button" id="searchHere" class="ghost small">Søk i dette kartutsnittet</button>
+            <span class="map-hint">Panorer og zoom til området du er interessert i.</span>
+          </div>
           <div id="map"></div>
           <div class="legend" aria-hidden="true">
             <span><i class="dot dot-ok"></i> livskraftig</span>
@@ -169,6 +223,7 @@
                   <th data-sort="municipality">Kommune</th>
                   <th data-sort="locality">Sted</th>
                   <th data-sort="count">Antall</th>
+                  <th data-sort="precision">Nøyaktighet</th>
                   <th data-sort="status">Rødliste</th>
                   <th>Kilde</th>
                 </tr>
@@ -207,26 +262,41 @@
         <article class="card">
           <h3>2. Avgrens til der du er</h3>
           <p>
-            Velg fylke, og kommunelisten fyller seg automatisk med kommunene i det fylket.
-            Du kan også avgrense på periode, bare ta med funn som har bilde, eller bare se
-            rødlistede arter.
+            Velg fylke, og kommunelisten fyller seg automatisk. Du kan også panorere
+            kartet dit du vil og trykke <strong>«Søk i dette kartutsnittet»</strong> —
+            da leter siden bare der.
           </p>
         </article>
         <article class="card">
-          <h3>3. Les svaret slik du vil</h3>
+          <h3>3. Krev nøyaktig sted</h3>
           <p>
-            <strong>Kart</strong> viser funnene som klynger du kan klikke deg inn i.
-            <strong>Liste</strong> er en sorterbar tabell. <strong>Steder</strong> rangerer
-            kommuner — eller funnsteder når du har valgt kommune. <strong>Arter</strong>
-            viser hva som faktisk er funnet i området.
+            Mange funn er stedfestet på en kilometer nær, som ikke hjelper deg stort i
+            skogen. Med <strong>stedsnøyaktighet</strong> får du bare funnene som er
+            angitt innenfor 10, 100 eller 1000 meter.
           </p>
         </article>
         <article class="card">
-          <h3>4. Ta det med videre</h3>
+          <h3>4. Finn sesongen</h3>
           <p>
-            Adressen i nettleseren husker filtrene dine, så et søk kan bokmerkes eller sendes
-            til noen andre. Last ned treffene som CSV til regneark, eller som GeoJSON hvis du
-            vil ha dem inn i et kartprogram.
+            <strong>Sesong</strong> filtrerer på måned uansett år, så du kan spørre «hva
+            finnes her i august?» på tvers av alle årene. Rødlistefilteret lar deg se kun
+            truede arter — eller styre unna dem.
+          </p>
+        </article>
+        <article class="card">
+          <h3>5. Les svaret slik du vil</h3>
+          <p>
+            <strong>Kart</strong> viser funnene som klynger. <strong>Liste</strong> er en
+            sorterbar tabell. <strong>Steder</strong> rangerer kommuner eller funnsteder,
+            og <strong>Arter</strong> viser hva som faktisk er funnet i området.
+          </p>
+        </article>
+        <article class="card">
+          <h3>6. Ta det med videre</h3>
+          <p>
+            Adressen husker alle filtrene, så et søk kan bokmerkes eller sendes til noen
+            andre. Last ned treffene som CSV til regneark, eller som GeoJSON hvis du vil
+            ha dem inn i et kartprogram.
           </p>
         </article>
       </div>
@@ -316,6 +386,7 @@ sopp obs --group 9 --kommune 1804 --count</code></pre>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script src="geo.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

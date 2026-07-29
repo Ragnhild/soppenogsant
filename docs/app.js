@@ -10,6 +10,21 @@ const API = "https://artskart.artsdatabanken.no/publicapi";
 const PAGE_SIZE = 100;
 const THREATENED = new Set(["CR", "EN", "VU", "NT", "RE", "DD"]);
 
+/* Red list categories the API accepts in filter.status. "RE" (regionally
+ * extinct) is deliberately left out of the server-side sets: it is not in the
+ * API's vocabulary, and asking for it returns nothing. */
+const REDLIST_SETS = {
+  redlisted: ["CR", "EN", "VU", "NT", "DD"],
+  threatened: ["CR", "EN", "VU"],
+};
+
+/* filter.precision buckets: 0 = exact, 1 = 0-10 m, 2 = 10-100 m,
+ * 3 = 100-1000 m, 4 = over 1000 m. "Within 100 m" therefore means 0, 1 and 2. */
+const PRECISION_BUCKETS = { 10: [0, 1], 100: [0, 1, 2], 1000: [0, 1, 2, 3] };
+
+const MONTHS = ["januar", "februar", "mars", "april", "mai", "juni", "juli",
+  "august", "september", "oktober", "november", "desember"];
+
 const el = (id) => document.getElementById(id);
 const state = {
   regions: { fylker: [], kommuner: [] },
@@ -17,6 +32,7 @@ const state = {
   taxonId: null,
   observations: [],
   searching: false,
+  area: null, // { wkt, bounds } from "search this map view"
 };
 
 /* ---------- utilities ---------- */
@@ -103,30 +119,58 @@ function parseObservation(raw) {
     collector: stripHtml(raw.Collector),
     count: stripHtml(raw.Count),
     status: stripHtml(raw.Status),
+    precision: parseNumber(raw.Precision),
     dataset: stripHtml(raw.DatasetName) || stripHtml(raw.Collection),
     image: (raw.ThumbImgUrls || []).map((img) => img && img.ImageUrl).find(Boolean) || null,
     url: stripHtml(raw.ObsUrl),
   };
 }
 
+function formatPrecision(metres) {
+  if (metres === null || metres === undefined) return null;
+  return metres >= 1000 ? `${Math.round(metres / 1000)} km` : `${metres} m`;
+}
+
 function dedupeKey(obs) {
   return [obs.id, obs.catalogNumber, obs.date, obs.lat, obs.lon, obs.scientificName].join("|");
+}
+
+/* "Siste 30 dager" and friends are just a from-date; the date inputs stay the
+ * source of truth so the two cannot drift apart. */
+function periodToDates(period) {
+  if (!period || period === "custom") return null;
+  const today = new Date();
+  const iso = (d) => d.toISOString().slice(0, 10);
+  if (period === "year") return { from: `${today.getFullYear()}-01-01`, to: "" };
+  const days = Number(period);
+  if (!Number.isFinite(days)) return null;
+  const from = new Date(today);
+  from.setDate(from.getDate() - days);
+  return { from: iso(from), to: "" };
 }
 
 function readFilters() {
   const kommune = el("kommune").value;
   const fylke = el("fylke").value;
+  const period = el("period").value;
+  const dates = periodToDates(period) || { from: el("from").value, to: el("to").value };
   return {
     taxonId: state.taxonId,
     species: el("species").value.trim(),
     group: el("group").value,
     fylke,
     kommune,
-    from: el("from").value,
-    to: el("to").value,
+    period,
+    from: dates.from,
+    to: dates.to,
+    fromMonth: el("fromMonth").value,
+    toMonth: el("toMonth").value,
+    precision: el("precision").value,
+    redlist: el("redlist").value,
+    place: el("place").value.trim(),
     limit: Number(el("limit").value),
     imagesOnly: el("imagesOnly").checked,
-    redlisted: el("redlisted").checked,
+    area: state.area,
   };
 }
 
@@ -143,13 +187,40 @@ function toApiParams(filters) {
   if (filters.from) params["filter.fromDate"] = filters.from;
   if (filters.to) params["filter.toDate"] = filters.to;
   if (filters.imagesOnly) params["filter.onlyImageObs"] = "true";
+  if (filters.area) params["filter.wktPolygon"] = filters.area.wkt;
+
+  const buckets = PRECISION_BUCKETS[filters.precision];
+  if (buckets) params["filter.precision"] = buckets.map(String);
+
+  if (filters.redlist) {
+    params["filter.status"] = REDLIST_SETS[filters.redlist] || [filters.redlist];
+  }
   return params;
+}
+
+/* Season is filtered here because the API only understands absolute dates, so
+ * "August, any year" cannot be expressed as a fromDate/toDate pair. */
+function matchesSeason(obs, fromMonth, toMonth) {
+  if (!fromMonth && !toMonth) return true;
+  if (!obs.date) return false;
+  const month = Number(obs.date.slice(5, 7));
+  const start = Number(fromMonth) || 1;
+  const end = Number(toMonth) || 12;
+  // A season may wrap the new year, e.g. November to February.
+  return start <= end ? month >= start && month <= end : month >= start || month <= end;
+}
+
+function matchesPlace(obs, needle) {
+  if (!needle) return true;
+  const hay = [obs.locality, obs.municipality, obs.county].filter(Boolean).join(" ").toLowerCase();
+  return hay.includes(needle.toLowerCase());
 }
 
 function hasAnyFilter(filters) {
   return Boolean(
     filters.taxonId || filters.species || filters.group || filters.fylke ||
-    filters.kommune || filters.from || filters.to
+    filters.kommune || filters.from || filters.to || filters.area ||
+    filters.fromMonth || filters.toMonth || filters.redlist || filters.place
   );
 }
 
@@ -171,8 +242,13 @@ async function fetchObservations(filters, onProgress) {
   const results = [];
   let page = 0;
   let total = null;
+  let scanned = 0;
+  // Season and place are applied here rather than upstream, so keep scanning
+  // past the requested limit — but not without end.
+  const clientSide = Boolean(filters.fromMonth || filters.toMonth || filters.place);
+  const maxScan = clientSide ? Math.max(filters.limit * 5, 2000) : filters.limit;
 
-  while (results.length < filters.limit) {
+  while (results.length < filters.limit && scanned < maxScan) {
     const data = await getJson("/api/observations/list", {
       ...base,
       pageIndex: String(page),
@@ -183,11 +259,13 @@ async function fetchObservations(filters, onProgress) {
     if (!rows.length) break;
 
     for (const raw of rows) {
+      scanned += 1;
       const obs = parseObservation(raw);
       const key = dedupeKey(obs);
       if (seen.has(key)) continue;
       seen.add(key);
-      if (filters.redlisted && !THREATENED.has(obs.status || "")) continue;
+      if (!matchesSeason(obs, filters.fromMonth, filters.toMonth)) continue;
+      if (!matchesPlace(obs, filters.place)) continue;
       results.push(obs);
       if (results.length >= filters.limit) break;
     }
@@ -196,13 +274,14 @@ async function fetchObservations(filters, onProgress) {
     page += 1;
     if (page * PAGE_SIZE >= total) break;
   }
-  return { observations: results, total };
+  return { observations: results, total, clientSide, scanned };
 }
 
 /* ---------- map ---------- */
 
 let map;
 let cluster;
+let areaLayer;
 
 function initMap() {
   map = L.map("map", { scrollWheelZoom: true }).setView([64.5, 13.0], 4);
@@ -214,12 +293,42 @@ function initMap() {
   map.addLayer(cluster);
 }
 
+/* Restrict the search to whatever the map is currently showing. Artskart only
+ * accepts spatial filters in UTM33, hence the projection in geo.js. */
+function useMapView() {
+  const b = map.getBounds();
+  state.area = {
+    wkt: UTM33.bboxToWkt(b.getWest(), b.getSouth(), b.getEast(), b.getNorth()),
+    bounds: [[b.getSouth(), b.getWest()], [b.getNorth(), b.getEast()]],
+  };
+  showArea();
+  runSearch({ keepArea: true });
+}
+
+function showArea() {
+  if (areaLayer) {
+    map.removeLayer(areaLayer);
+    areaLayer = null;
+  }
+  el("areaNote").hidden = !state.area;
+  if (!state.area) return;
+  areaLayer = L.rectangle(state.area.bounds, {
+    color: "#c2571d", weight: 2, dashArray: "6 4", fill: false,
+  }).addTo(map);
+}
+
+function clearArea() {
+  state.area = null;
+  showArea();
+}
+
 function popupHtml(obs) {
   const title = obs.vernacularName || obs.scientificName || "Observasjon";
   const rows = [
     ["Dato", obs.date],
     ["Sted", [obs.locality, obs.municipality].filter(Boolean).join(", ")],
     ["Antall", obs.count],
+    ["Nøyaktighet", formatPrecision(obs.precision)],
     ["Funnet av", obs.collector],
     ["Rødliste", obs.status],
     ["Datasett", obs.dataset],
@@ -255,7 +364,7 @@ function renderMap(observations) {
     markers.push(marker);
   });
   cluster.addLayers(markers);
-  if (markers.length) {
+  if (markers.length && !state.area) {
     map.fitBounds(cluster.getBounds().pad(0.15), { maxZoom: 12 });
   }
   // The map is often hidden while results load; force a redraw once visible.
@@ -273,6 +382,7 @@ function sortValue(obs, key) {
     case "municipality": return (obs.municipality || "").toLowerCase();
     case "locality": return (obs.locality || "").toLowerCase();
     case "count": return parseNumber(obs.count) || 0;
+    case "precision": return obs.precision === null ? Number.MAX_SAFE_INTEGER : obs.precision;
     case "status": return obs.status || "";
     default: return obs.date || "";
   }
@@ -297,6 +407,7 @@ function renderTable(observations) {
       <td>${escapeHtml(obs.municipality || "—")}</td>
       <td>${escapeHtml(obs.locality || "—")}</td>
       <td>${escapeHtml(obs.count || "—")}</td>
+      <td>${escapeHtml(formatPrecision(obs.precision) || "—")}</td>
       <td>${obs.status
         ? `<span class="rl ${THREATENED.has(obs.status) ? "is-threatened" : ""}">${escapeHtml(obs.status)}</span>`
         : ""}</td>
@@ -382,7 +493,7 @@ function renderSpecies(observations) {
 
 const CSV_COLUMNS = [
   "date", "vernacularName", "scientificName", "county", "municipality", "locality",
-  "lat", "lon", "count", "status", "collector", "dataset", "url",
+  "lat", "lon", "precision", "count", "status", "collector", "dataset", "url",
 ];
 
 function download(filename, text, type) {
@@ -457,6 +568,19 @@ function fillKommuner(fylkeId, selected) {
   if (selected) select.value = String(selected);
 }
 
+function fillMonths() {
+  const options = (blank) => `<option value="">${blank}</option>` +
+    MONTHS.map((name, index) =>
+      `<option value="${index + 1}">${capitalise(name)}</option>`).join("");
+  el("fromMonth").innerHTML = options("Hele året");
+  el("toMonth").innerHTML = options("Hele året");
+}
+
+/* The date inputs only make sense when the period select says "custom". */
+function syncDateFields() {
+  el("customDates").hidden = el("period").value !== "custom";
+}
+
 function suggestionHtml(hit) {
   const popular = hit.PrefferedPopularname ? capitalise(hit.PrefferedPopularname) : "";
   const tag = (hit.TaxonTags || []).find((t) => t.Prefix === "RL2021" && t.Context === "N");
@@ -509,10 +633,18 @@ function writeUrl(filters) {
   if (filters.group) params.set("gruppe", filters.group);
   if (filters.fylke) params.set("fylke", filters.fylke);
   if (filters.kommune) params.set("kommune", filters.kommune);
-  if (filters.from) params.set("fra", filters.from);
-  if (filters.to) params.set("til", filters.to);
+  if (filters.period) params.set("periode", filters.period);
+  if (filters.period === "custom" || !filters.period) {
+    if (filters.from) params.set("fra", filters.from);
+    if (filters.to) params.set("til", filters.to);
+  }
+  if (filters.fromMonth) params.set("fraMnd", filters.fromMonth);
+  if (filters.toMonth) params.set("tilMnd", filters.toMonth);
+  if (filters.precision) params.set("presisjon", filters.precision);
+  if (filters.redlist) params.set("rodliste", filters.redlist);
+  if (filters.place) params.set("sted", filters.place);
   if (filters.imagesOnly) params.set("bilde", "1");
-  if (filters.redlisted) params.set("rodliste", "1");
+  if (filters.area) params.set("omrade", filters.area.bounds.flat().map((n) => n.toFixed(5)).join(","));
   if (filters.limit !== 1000) params.set("maks", String(filters.limit));
   history.replaceState(null, "", params.toString() ? `?${params}` : location.pathname);
 }
@@ -527,9 +659,25 @@ function readUrl() {
   fillKommuner(el("fylke").value, params.get("kommune"));
   el("from").value = params.get("fra") || "";
   el("to").value = params.get("til") || "";
+  el("period").value = params.get("periode") || (params.get("fra") || params.get("til") ? "custom" : "");
+  el("fromMonth").value = params.get("fraMnd") || "";
+  el("toMonth").value = params.get("tilMnd") || "";
+  el("precision").value = params.get("presisjon") || "";
+  // Older links used rodliste=1 for the plain "only red-listed" toggle.
+  const redlist = params.get("rodliste");
+  el("redlist").value = redlist === "1" ? "redlisted" : redlist || "";
+  el("place").value = params.get("sted") || "";
   el("imagesOnly").checked = params.get("bilde") === "1";
-  el("redlisted").checked = params.get("rodliste") === "1";
+
+  const area = (params.get("omrade") || "").split(",").map(Number);
+  if (area.length === 4 && area.every(Number.isFinite)) {
+    state.area = {
+      wkt: UTM33.bboxToWkt(area[1], area[0], area[3], area[2]),
+      bounds: [[area[0], area[1]], [area[2], area[3]]],
+    };
+  }
   if (params.get("maks")) el("limit").value = params.get("maks");
+  syncDateFields();
   return true;
 }
 
@@ -537,36 +685,49 @@ function readUrl() {
 
 const PRESETS = {
   "kantarell-nordland": { species: "kantarell", fylke: "18" },
+  "kantarell-presis": { species: "kantarell", fylke: "18", precision: "100" },
   "sopp-bodo": { group: "9", fylke: "18", kommune: "1804" },
+  "soppsesong": { group: "9", fylke: "18", fromMonth: "8", toMonth: "10" },
   "steinsopp-trondelag": { species: "steinsopp", fylke: "50" },
-  "traktkantarell": { species: "traktkantarell" },
-  "rodlistet-sopp": { group: "9", fylke: "18", redlisted: true },
+  "rodlistet-sopp": { group: "9", fylke: "18", redlist: "threatened" },
 };
 
 function applyPreset(name) {
   const preset = PRESETS[name];
   if (!preset) return;
+  resetForm();
   el("species").value = preset.species || "";
   state.taxonId = null;
   el("group").value = preset.group || "";
   el("fylke").value = preset.fylke || "";
   fillKommuner(preset.fylke || "", preset.kommune);
+  el("period").value = "";
   el("from").value = "";
   el("to").value = "";
+  el("fromMonth").value = preset.fromMonth || "";
+  el("toMonth").value = preset.toMonth || "";
+  el("precision").value = preset.precision || "";
+  el("redlist").value = preset.redlist || "";
+  el("place").value = "";
   el("imagesOnly").checked = Boolean(preset.imagesOnly);
-  el("redlisted").checked = Boolean(preset.redlisted);
+  syncDateFields();
   runSearch();
   document.getElementById("resultat").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 /* ---------- search ---------- */
 
-async function runSearch() {
+async function runSearch(options) {
   if (state.searching) return;
+  // Any search started from the form replaces a map-area filter, otherwise the
+  // old rectangle would silently keep narrowing later searches.
+  if (!options || !options.keepArea) {
+    if (state.area && options && options.fromForm) clearArea();
+  }
   const filters = readFilters();
 
   if (!hasAnyFilter(filters)) {
-    setStatus("Velg minst ett filter — art, artsgruppe, fylke, kommune eller dato.", true);
+    setStatus("Velg minst ett filter — art, artsgruppe, område eller tidsrom.", true);
     return;
   }
 
@@ -589,7 +750,7 @@ async function runSearch() {
     }
 
     setStatus("Henter observasjoner …");
-    const { observations, total } = await fetchObservations(filters, (loaded, count) => {
+    const { observations, total, clientSide } = await fetchObservations(filters, (loaded, count) => {
       setStatus(`Henter … <strong>${loaded}</strong> av ${count} observasjoner`);
     });
 
@@ -606,7 +767,9 @@ async function runSearch() {
     if (!observations.length) {
       setStatus(`Ingen treff${where}. Prøv et større område eller fjern noen filtre.`);
     } else {
-      const capped = total > observations.length
+      // With a season or place filter the API's total counts rows we discarded,
+      // so it must not be presented as "there are more where these came from".
+      const capped = !clientSide && total > observations.length
         ? ` (av <strong>${total}</strong> totalt — øk «maks antall» for flere)` : "";
       setStatus(`<strong>${observations.length}</strong> observasjoner${where}${capped}.`);
     }
@@ -619,11 +782,25 @@ async function runSearch() {
 }
 
 function describeArea(filters) {
+  const parts = [];
   const kommune = state.regions.kommuner.find((k) => String(k.id) === String(filters.kommune));
   const fylke = state.regions.fylker.find((f) => String(f.id) === String(filters.fylke));
-  if (kommune) return ` i ${kommune.name}`;
-  if (fylke) return ` i ${fylke.name}`;
-  return "";
+  if (filters.area) parts.push("i kartutsnittet");
+  else if (kommune) parts.push(`i ${kommune.name}`);
+  else if (fylke) parts.push(`i ${fylke.name}`);
+
+  if (filters.fromMonth || filters.toMonth) {
+    const from = MONTHS[(Number(filters.fromMonth) || 1) - 1];
+    const to = MONTHS[(Number(filters.toMonth) || 12) - 1];
+    parts.push(from === to ? `i ${from}` : `fra ${from} til ${to}`);
+  }
+  if (filters.precision) {
+    parts.push(filters.precision === "1000"
+      ? "stedfestet innenfor 1 km"
+      : `stedfestet innenfor ${filters.precision} m`);
+  }
+  if (filters.place) parts.push(`med «${filters.place}» i stedsnavnet`);
+  return parts.length ? ` ${parts.join(", ")}` : "";
 }
 
 /* ---------- bootstrap ---------- */
@@ -642,10 +819,20 @@ async function loadReferenceData() {
     groups.map((g) => `<option value="${g.id}">${escapeHtml(capitalise(g.name))}</option>`).join("");
 }
 
+/* Called via the prototype: a form exposes its fields as properties, so a
+ * control with id="reset" would shadow the built-in method. */
+function resetForm() {
+  HTMLFormElement.prototype.reset.call(el("filters"));
+  state.taxonId = null;
+  fillKommuner("");
+  clearArea();
+  syncDateFields();
+}
+
 function wireEvents() {
   el("filters").addEventListener("submit", (event) => {
     event.preventDefault();
-    runSearch();
+    runSearch({ fromForm: true });
   });
 
   el("species").addEventListener("input", (event) => {
@@ -655,11 +842,15 @@ function wireEvents() {
   el("species").addEventListener("blur", () => setTimeout(closeSuggestions, 120));
 
   el("fylke").addEventListener("change", (event) => fillKommuner(event.target.value));
+  el("period").addEventListener("change", syncDateFields);
+  el("searchHere").addEventListener("click", useMapView);
+  el("clearArea").addEventListener("click", () => {
+    clearArea();
+    runSearch();
+  });
 
-  el("reset").addEventListener("click", () => {
-    el("filters").reset();
-    state.taxonId = null;
-    fillKommuner("");
+  el("clearFilters").addEventListener("click", () => {
+    resetForm();
     history.replaceState(null, "", location.pathname);
     setStatus("");
   });
@@ -699,6 +890,7 @@ function wireEvents() {
 
 (async function start() {
   initMap();
+  fillMonths();
   wireEvents();
   try {
     await loadReferenceData();
@@ -706,6 +898,10 @@ function wireEvents() {
     setStatus(`Klarte ikke å laste fylke- og gruppelister: ${escapeHtml(error.message)}`, true);
     return;
   }
-  if (readUrl()) runSearch();
-  else setStatus("Velg art og område, eller prøv et av hurtigsøkene over.");
+  if (readUrl()) {
+    showArea();
+    runSearch({ keepArea: true });
+  } else {
+    setStatus("Velg art og område, eller prøv et av hurtigsøkene over.");
+  }
 })();

@@ -24,14 +24,23 @@ rett med Artskart fra nettleseren.
 | **Art** | Skriv norsk eller vitenskapelig navn, med forslag mens du skriver |
 | **Artsgruppe** | Sopper, lav, karplanter, fugler … alle 58 gruppene i Artskart |
 | **Fylke / kommune** | Alle 15 fylker og 357 kommuner, kommunelisten følger fylket du velger |
-| **Dato, bilde, rødliste** | Avgrens på periode, bare funn med foto, eller bare rødlistede arter |
+| **Kartutsnitt** | «Søk i dette kartutsnittet» avgrenser til området du ser på |
+| **Stedsnøyaktighet** | Bare funn stedfestet innenfor 10, 100 eller 1000 meter |
+| **Sesong** | Fra/til måned uansett år — «hva finnes her i august?» |
+| **Tidsrom** | Siste 7/30/90 dager, i år, eller egendefinerte datoer |
+| **Rødliste** | Alle rødlistede, kun truede (CR/EN/VU), eller én kategori av gangen |
+| **Funnsted** | Fritekst mot lokalitets- og kommunenavn |
 | **Kart** | Klyngekart med popup per funn, rødlistede arter i rødt |
-| **Liste** | Sorterbar tabell med dato, art, kommune, sted, antall og lenke til kilden |
+| **Liste** | Sorterbar tabell med dato, art, kommune, sted, antall, nøyaktighet og kilde |
 | **Steder** | Topplisten over kommuner — eller over funnsteder når du har valgt kommune |
 | **Arter** | Hva er egentlig funnet her? Klikk en art for å søke videre på den |
 | **Del** | Adressen husker filtrene dine, så et søk kan sendes videre eller bokmerkes |
 
-Eksempel: <https://ragnhild.github.io/soppenogsant/?art=kantarell&fylke=18>
+Eksempel: <https://ragnhild.github.io/soppenogsant/?art=kantarell&fylke=18&presisjon=100>
+
+Stedsnøyaktighet er verdt å merke seg: av 250 kantarellfunn i Nordland er bare 173
+stedfestet innenfor 100 meter, og 112 innenfor 10 meter. Resten er så upresise at de
+ikke hjelper deg i skogen.
 
 Kjør det lokalt med `python -m http.server 8000 --directory docs` og åpne
 <http://localhost:8000>.
@@ -47,14 +56,22 @@ sopp obs --name kantarell --kommune Bodø --from 2020-01-01 --csv kantarell.csv
 sopp obs --group 9 --kommune 1804 --count             # antall soppfunn i Bodø
 sopp stats --name kantarell --county Nordland --by municipality --top 10
 sopp obs --name "Vulpes lagopus" --bbox 10.6,59.8,10.9,60.0 --geojson fjellrev.geojson
+sopp obs --name kantarell --county Nordland --precision 100   # bare presise funn
+sopp obs --group 9 --county Nordland --status threatened      # truet sopp
+sopp obs --name kantarell --county Nordland --from-month 8 --to-month 9
 sopp counties                                         # fylkesnummer
 sopp kommuner bodø                                    # kommunenummer
 sopp groups                                           # artsgrupper
 ```
 
 Filtre på `obs` og `stats`: `--name`, `--taxon`, `--group`, `--county`, `--kommune`,
-`--from`, `--to`, `--bbox`, `--wkt`, `--status`, `--images-only`, `--no-children`,
-`--limit`.
+`--from`, `--to`, `--from-month`, `--to-month`, `--bbox`, `--wkt`, `--status`,
+`--precision`, `--images-only`, `--no-children`, `--limit`.
+
+`--precision` tar 10, 100 eller 1000 meter. `--status` tar enten en enkelt kategori
+(`VU`, `NT` …) eller snarveiene `threatened` (CR, EN, VU) og `redlisted` (i tillegg
+NT og DD). `--from-month`/`--to-month` gjelder uansett år, og tåler sesonger som går
+over nyttår (`--from-month 11 --to-month 2`).
 
 ## Python
 
@@ -90,9 +107,14 @@ Artskart-API-et har noen feller. Alle er håndtert her, i både nettstedet og pa
 | Navnefelt kan inneholde HTML | Fjernes |
 | `/api/lookup/county` returnerer `null` | Fylkes- og kommunenumre følger med prosjektet |
 | Fylkesnumre finnes i to generasjoner (dagens SSB-numre og de sammenslåtte fra 2018–2024) | Begge godtas; navn slår opp dagens numre |
+| `filter.precision` er ikke meter, men bøtter: 0 = eksakt, 1 = 0–10 m, 2 = 10–100 m, 3 = 100–1000 m, 4 = over 1000 m | `--precision 100` sendes som bøttene 0, 1 og 2 |
+| `filter.includeChildTaxons` gjør **ingen forskjell** — barnetaksa er med uansett | Ikke bygget noe rundt det |
+| `filter.sourceDatabases` gir HTTP 500 | Brukes ikke |
+| Det finnes ikke noe måneds- eller sesongfilter, bare absolutte datoer | Sesong filtreres lokalt, både i nettstedet og i `--from-month`/`--to-month` |
 
 Kommuner filtreres med `filter.areas` og kommunenummer fra SSB — verifisert mot
-API-et, ikke gjettet.
+API-et, ikke gjettet. Det samme gjelder presisjonsbøttene og rødlistekategoriene:
+de er probet mot det kjørende API-et, ikke lest ut av dokumentasjonen.
 
 ## Utvikling
 

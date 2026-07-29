@@ -13,6 +13,20 @@ from .models import CSV_FIELDS, to_geojson
 from .regions import COUNTIES, LEGACY_COUNTIES
 
 
+REDLIST_SETS = {
+    "redlisted": ["CR", "EN", "VU", "NT", "DD"],
+    "threatened": ["CR", "EN", "VU"],
+}
+
+
+def _redlist_status(values) -> list[str]:
+    """Expand the shorthands 'redlisted' and 'threatened' into categories."""
+    out: list[str] = []
+    for value in values or []:
+        out.extend(REDLIST_SETS.get(value.lower(), [value.upper()]))
+    return out
+
+
 def _build_filter(args, client: ArtskartClient) -> ObservationFilter:
     taxon_ids = list(args.taxon or [])
     for name in args.name or []:
@@ -29,9 +43,33 @@ def _build_filter(args, client: ArtskartClient) -> ObservationFilter:
         bbox=bbox,
         wkt=args.wkt,
         only_with_images=args.images_only,
-        redlist_status=list(args.status or []),
+        redlist_status=_redlist_status(args.status),
+        max_precision_m=args.precision,
         include_child_taxa=not args.no_children,
     )
+
+
+def _in_season(obs, from_month: int | None, to_month: int | None) -> bool:
+    """Month-of-year filter, applied locally because the API only knows dates."""
+    if from_month is None and to_month is None:
+        return True
+    if obs.date is None:
+        return False
+    month = obs.date.month
+    start = from_month or 1
+    end = to_month or 12
+    # Seasons may wrap the new year, e.g. November to February.
+    if start <= end:
+        return start <= month <= end
+    return month >= start or month <= end
+
+
+def _apply_season(observations, args):
+    from_month = getattr(args, "from_month", None)
+    to_month = getattr(args, "to_month", None)
+    if from_month is None and to_month is None:
+        return observations
+    return [o for o in observations if _in_season(o, from_month, to_month)]
 
 
 def _write_csv(observations, path: str) -> None:
@@ -108,10 +146,15 @@ def cmd_observations(args) -> int:
         return 2
 
     if args.count:
-        print(client.count(filters))
+        # A season filter is applied locally, so the server-side total would
+        # count records that are about to be discarded.
+        if getattr(args, "from_month", None) or getattr(args, "to_month", None):
+            print(len(_apply_season(client.observations(filters, limit=args.limit), args)))
+        else:
+            print(client.count(filters))
         return 0
 
-    observations = client.observations(filters, limit=args.limit)
+    observations = _apply_season(client.observations(filters, limit=args.limit), args)
 
     if args.csv:
         _write_csv(observations, args.csv)
@@ -133,7 +176,7 @@ def cmd_stats(args) -> int:
     if filters.is_empty():
         print("Add at least one filter before asking for stats.", file=sys.stderr)
         return 2
-    observations = client.observations(filters, limit=args.limit)
+    observations = _apply_season(client.observations(filters, limit=args.limit), args)
     rows = summarise(observations, args.by)
     width = max((len(name) for name, _ in rows), default=10)
     for name, number in rows[: args.top]:
@@ -178,7 +221,15 @@ def _add_filter_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--to", dest="to_date", help="end date, YYYY-MM-DD")
     parser.add_argument("--bbox", help="lonMin,latMin,lonMax,latMax in WGS84")
     parser.add_argument("--wkt", help="POLYGON((lon lat, ...)) in WGS84")
-    parser.add_argument("--status", action="append", help="red list status, e.g. EN, VU, NT")
+    parser.add_argument("--status", action="append",
+                        help="red list status: a category (EN, VU, NT ...) or the "
+                             "shorthands 'redlisted' or 'threatened'")
+    parser.add_argument("--precision", type=int, choices=[10, 100, 1000],
+                        help="only records located to within this many metres")
+    parser.add_argument("--from-month", type=int, choices=range(1, 13), metavar="1-12",
+                        help="season start month, any year")
+    parser.add_argument("--to-month", type=int, choices=range(1, 13), metavar="1-12",
+                        help="season end month, any year")
     parser.add_argument("--images-only", action="store_true", help="only records with photos")
     parser.add_argument("--no-children", action="store_true", help="exclude subordinate taxa")
 
