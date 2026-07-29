@@ -3,9 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sopp og sånt — søk i norske artsobservasjoner</title>
-<meta name="description" content="Finn hvor arter er observert i Norge. Filtrer på fylke, kommune, artsgruppe og art. Data fra Artskart / Artsobservasjoner.">
+<title>Sopp og sånt — finn ut hvor arter er observert i Norge</title>
+<meta name="description" content="Søk i norske artsobservasjoner. Filtrer på art, artsgruppe, fylke og kommune, se funnene i kart og last dem ned. Data fra Artskart og Artsobservasjoner.">
+<meta name="theme-color" content="#22331f">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍄</text></svg>">
+<link rel="preconnect" href="https://artskart.artsdatabanken.no">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
       integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
@@ -13,139 +15,302 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="topbar">
-  <h1><span aria-hidden="true">🍄</span> Sopp og sånt</h1>
-  <p class="tagline">Søk i norske artsobservasjoner — uten å slite deg ut i Artsobservasjoner.</p>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="./">
+      <span class="brand-mark" aria-hidden="true">🍄</span>
+      <span class="brand-text">Sopp og sånt</span>
+    </a>
+    <nav class="site-nav" aria-label="Hovedmeny">
+      <a href="#sok">Søk</a>
+      <a href="#resultat">Resultater</a>
+      <a href="#slik-virker-det">Slik virker det</a>
+      <a href="#terminalen">Terminalen</a>
+      <a class="nav-cta" href="https://github.com/Ragnhild/soppenogsant" rel="noopener">GitHub</a>
+    </nav>
+  </div>
 </header>
 
 <main>
-  <form id="filters" class="panel" autocomplete="off">
-    <div class="field field-wide">
-      <label for="species">Art</label>
-      <input type="text" id="species" placeholder="kantarell, steinsopp, Vulpes lagopus …"
-             aria-describedby="species-hint" role="combobox" aria-expanded="false"
-             aria-controls="species-suggestions" aria-autocomplete="list">
-      <ul id="species-suggestions" class="suggestions" role="listbox" hidden></ul>
-      <p id="species-hint" class="hint">Skriv norsk eller vitenskapelig navn. Velg fra listen for å treffe presist.</p>
+
+  <section class="hero" id="sok">
+    <div class="wrap hero-inner">
+      <div class="hero-text">
+        <p class="eyebrow">Norske artsobservasjoner, uten styret</p>
+        <h1>Hvor er det egentlig funnet kantarell?</h1>
+        <p class="lead">
+          Alle funn som meldes inn til Artsobservasjoner havner i Artskart hos Artsdatabanken.
+          Her kan du søke i dem på art, artsgruppe, fylke og kommune — og se svaret som kart,
+          liste eller topplister du kan laste ned.
+        </p>
+        <dl class="stats">
+          <div><dt>fylker</dt><dd>15</dd></div>
+          <div><dt>kommuner</dt><dd>357</dd></div>
+          <div><dt>artsgrupper</dt><dd>58</dd></div>
+          <div><dt>innlogging</dt><dd>0</dd></div>
+        </dl>
+      </div>
+
+      <form id="filters" class="search-card" autocomplete="off">
+        <h2>Søk i observasjonene</h2>
+
+        <div class="field field-full">
+          <label for="species">Art</label>
+          <input type="text" id="species" placeholder="kantarell, steinsopp, fjellrev …"
+                 role="combobox" aria-expanded="false" aria-controls="species-suggestions"
+                 aria-autocomplete="list">
+          <ul id="species-suggestions" class="suggestions" role="listbox" hidden></ul>
+        </div>
+
+        <div class="field">
+          <label for="group">Artsgruppe</label>
+          <select id="group"><option value="">Alle grupper</option></select>
+        </div>
+
+        <div class="field">
+          <label for="limit">Maks antall treff</label>
+          <select id="limit">
+            <option value="200">200</option>
+            <option value="500">500</option>
+            <option value="1000" selected>1000</option>
+            <option value="2500">2500</option>
+            <option value="5000">5000</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="fylke">Fylke</label>
+          <select id="fylke"><option value="">Hele Norge</option></select>
+        </div>
+
+        <div class="field">
+          <label for="kommune">Kommune</label>
+          <select id="kommune" disabled><option value="">Alle kommuner</option></select>
+        </div>
+
+        <div class="field">
+          <label for="from">Fra dato</label>
+          <input type="date" id="from">
+        </div>
+
+        <div class="field">
+          <label for="to">Til dato</label>
+          <input type="date" id="to">
+        </div>
+
+        <div class="switches field-full">
+          <label class="switch">
+            <input type="checkbox" id="imagesOnly">
+            <span class="track" aria-hidden="true"></span>
+            <span>Kun funn med bilde</span>
+          </label>
+          <label class="switch">
+            <input type="checkbox" id="redlisted">
+            <span class="track" aria-hidden="true"></span>
+            <span>Kun rødlistede arter</span>
+          </label>
+        </div>
+
+        <div class="form-actions field-full">
+          <button type="submit" id="search" class="primary">Søk</button>
+          <button type="button" id="reset" class="ghost">Nullstill</button>
+        </div>
+      </form>
     </div>
 
-    <div class="field">
-      <label for="group">Artsgruppe</label>
-      <select id="group"><option value="">Alle grupper</option></select>
+    <div class="wrap presets">
+      <span class="presets-label">Prøv et ferdig søk:</span>
+      <button type="button" class="chip" data-preset="kantarell-nordland">Kantarell i Nordland</button>
+      <button type="button" class="chip" data-preset="sopp-bodo">All sopp i Bodø</button>
+      <button type="button" class="chip" data-preset="steinsopp-trondelag">Steinsopp i Trøndelag</button>
+      <button type="button" class="chip" data-preset="traktkantarell">Traktkantarell i hele landet</button>
+      <button type="button" class="chip" data-preset="rodlistet-sopp">Rødlistet sopp i Nordland</button>
     </div>
-
-    <div class="field">
-      <label for="fylke">Fylke</label>
-      <select id="fylke"><option value="">Hele Norge</option></select>
-    </div>
-
-    <div class="field">
-      <label for="kommune">Kommune</label>
-      <select id="kommune" disabled><option value="">Alle kommuner</option></select>
-    </div>
-
-    <div class="field">
-      <label for="from">Fra dato</label>
-      <input type="date" id="from">
-    </div>
-
-    <div class="field">
-      <label for="to">Til dato</label>
-      <input type="date" id="to">
-    </div>
-
-    <div class="field">
-      <label for="limit">Maks antall</label>
-      <select id="limit">
-        <option value="200">200</option>
-        <option value="500">500</option>
-        <option value="1000" selected>1000</option>
-        <option value="2500">2500</option>
-        <option value="5000">5000</option>
-      </select>
-    </div>
-
-    <div class="field field-checks">
-      <label class="check"><input type="checkbox" id="imagesOnly"> Kun med bilde</label>
-      <label class="check"><input type="checkbox" id="redlisted"> Kun rødlistede</label>
-    </div>
-
-    <div class="actions">
-      <button type="submit" id="search" class="primary">Søk</button>
-      <button type="button" id="reset" class="ghost">Nullstill</button>
-    </div>
-  </form>
-
-  <section class="presets" aria-label="Hurtigsøk">
-    <span>Prøv:</span>
-    <button type="button" class="chip" data-preset="kantarell-nordland">Kantarell i Nordland</button>
-    <button type="button" class="chip" data-preset="sopp-bodo">All sopp i Bodø</button>
-    <button type="button" class="chip" data-preset="steinsopp-trondelag">Steinsopp i Trøndelag</button>
-    <button type="button" class="chip" data-preset="traktkantarell">Traktkantarell, hele landet</button>
   </section>
 
-  <section id="status" class="status" role="status" aria-live="polite"></section>
-
-  <section class="results panel">
-    <div class="results-head">
-      <div class="tabs" role="tablist">
-        <button type="button" class="tab is-active" data-view="map" role="tab" aria-selected="true">Kart</button>
-        <button type="button" class="tab" data-view="table" role="tab" aria-selected="false">Liste</button>
-        <button type="button" class="tab" data-view="places" role="tab" aria-selected="false">Steder</button>
-        <button type="button" class="tab" data-view="species" role="tab" aria-selected="false">Arter</button>
+  <section class="results" id="resultat">
+    <div class="wrap">
+      <div class="results-head">
+        <div>
+          <h2>Resultater</h2>
+          <p id="status" class="status" role="status" aria-live="polite"></p>
+        </div>
+        <div class="downloads">
+          <button type="button" id="copyLink" class="ghost small">Del søket</button>
+          <button type="button" id="csv" class="ghost small" disabled>Last ned CSV</button>
+          <button type="button" id="geojson" class="ghost small" disabled>GeoJSON</button>
+        </div>
       </div>
-      <div class="downloads">
-        <button type="button" id="copyLink" class="ghost small">Kopier lenke</button>
-        <button type="button" id="csv" class="ghost small" disabled>CSV</button>
-        <button type="button" id="geojson" class="ghost small" disabled>GeoJSON</button>
+
+      <div class="panel">
+        <nav class="tabs" role="tablist">
+          <button type="button" class="tab is-active" data-view="map" role="tab" aria-selected="true">Kart</button>
+          <button type="button" class="tab" data-view="table" role="tab" aria-selected="false">Liste</button>
+          <button type="button" class="tab" data-view="places" role="tab" aria-selected="false">Steder</button>
+          <button type="button" class="tab" data-view="species" role="tab" aria-selected="false">Arter</button>
+        </nav>
+
+        <div id="view-map" class="view">
+          <div id="map"></div>
+          <div class="legend" aria-hidden="true">
+            <span><i class="dot dot-ok"></i> livskraftig</span>
+            <span><i class="dot dot-red"></i> rødlistet</span>
+          </div>
+        </div>
+
+        <div id="view-table" class="view" hidden>
+          <div class="scroller">
+            <table id="table">
+              <thead>
+                <tr>
+                  <th data-sort="date">Dato</th>
+                  <th data-sort="name">Art</th>
+                  <th data-sort="municipality">Kommune</th>
+                  <th data-sort="locality">Sted</th>
+                  <th data-sort="count">Antall</th>
+                  <th data-sort="status">Rødliste</th>
+                  <th>Kilde</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p id="tableNote" class="note"></p>
+        </div>
+
+        <div id="view-places" class="view" hidden>
+          <p class="note" id="placesHint">Hvor er det flest funn? Klikk på et sted for å zoome i kartet.</p>
+          <div class="scroller"><ol id="places" class="ranking"></ol></div>
+        </div>
+
+        <div id="view-species" class="view" hidden>
+          <p class="note">Hvilke arter er funnet her? Klikk på en art for å søke bare på den.</p>
+          <div class="scroller"><ol id="species-list" class="ranking"></ol></div>
+        </div>
       </div>
-    </div>
-
-    <div id="view-map" class="view"><div id="map"></div></div>
-
-    <div id="view-table" class="view" hidden>
-      <div class="table-wrap">
-        <table id="table">
-          <thead>
-            <tr>
-              <th data-sort="date">Dato</th>
-              <th data-sort="name">Art</th>
-              <th data-sort="municipality">Kommune</th>
-              <th data-sort="locality">Sted</th>
-              <th data-sort="count">Antall</th>
-              <th data-sort="status">Rødliste</th>
-              <th>Kilde</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-      <p id="tableNote" class="hint"></p>
-    </div>
-
-    <div id="view-places" class="view" hidden>
-      <p class="hint" id="placesHint">Hvor er det flest funn? Klikk på et sted for å zoome i kartet.</p>
-      <ol id="places" class="places"></ol>
-    </div>
-
-    <div id="view-species" class="view" hidden>
-      <p class="hint">Hvilke arter er funnet her? Klikk på en art for å søke bare på den.</p>
-      <ol id="species-list" class="places"></ol>
     </div>
   </section>
+
+  <section class="explainer" id="slik-virker-det">
+    <div class="wrap">
+      <h2>Slik virker det</h2>
+      <div class="cards">
+        <article class="card">
+          <h3>1. Velg art eller gruppe</h3>
+          <p>
+            Skriv norsk eller vitenskapelig navn, så foreslår siden arter mens du skriver.
+            Vil du se alt av en type, velg en artsgruppe i stedet — for eksempel «sopper»,
+            «lav» eller «karplanter».
+          </p>
+        </article>
+        <article class="card">
+          <h3>2. Avgrens til der du er</h3>
+          <p>
+            Velg fylke, og kommunelisten fyller seg automatisk med kommunene i det fylket.
+            Du kan også avgrense på periode, bare ta med funn som har bilde, eller bare se
+            rødlistede arter.
+          </p>
+        </article>
+        <article class="card">
+          <h3>3. Les svaret slik du vil</h3>
+          <p>
+            <strong>Kart</strong> viser funnene som klynger du kan klikke deg inn i.
+            <strong>Liste</strong> er en sorterbar tabell. <strong>Steder</strong> rangerer
+            kommuner — eller funnsteder når du har valgt kommune. <strong>Arter</strong>
+            viser hva som faktisk er funnet i området.
+          </p>
+        </article>
+        <article class="card">
+          <h3>4. Ta det med videre</h3>
+          <p>
+            Adressen i nettleseren husker filtrene dine, så et søk kan bokmerkes eller sendes
+            til noen andre. Last ned treffene som CSV til regneark, eller som GeoJSON hvis du
+            vil ha dem inn i et kartprogram.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="terminal" id="terminalen">
+    <div class="wrap terminal-inner">
+      <div>
+        <h2>Foretrekker du terminalen?</h2>
+        <p>
+          De samme søkene finnes som Python-pakke og kommandolinjeverktøy, uten andre
+          avhengigheter enn standardbiblioteket.
+        </p>
+        <p>
+          <a class="button-link" href="https://github.com/Ragnhild/soppenogsant" rel="noopener">
+            Se koden på GitHub
+          </a>
+        </p>
+      </div>
+      <pre><code>pip install soppenogsant
+
+sopp taxa kantarell
+sopp obs --name kantarell --kommune Bodø --csv kantarell.csv
+sopp stats --name kantarell --county Nordland --by municipality
+sopp obs --group 9 --kommune 1804 --count</code></pre>
+    </div>
+  </section>
+
+  <section class="about" id="om-dataene">
+    <div class="wrap about-inner">
+      <div>
+        <h2>Om dataene</h2>
+        <p>
+          Observasjonene kommer fra <a href="https://artskart.artsdatabanken.no/" rel="noopener">Artskart</a>
+          hos Artsdatabanken, som publiserer funnene meldt inn til
+          <a href="https://artsobservasjoner.no/" rel="noopener">Artsobservasjoner</a> sammen med
+          data fra museer, kartlegginger og GBIF. Siden henter dem direkte fra det åpne API-et
+          hver gang du søker, så du ser det som ligger der akkurat nå.
+        </p>
+        <p>
+          Dataene er lisensiert <strong>CC BY 4.0</strong>. Bruker du dem videre, oppgi
+          Artsdatabanken og datasettet funnene kommer fra.
+        </p>
+      </div>
+      <aside class="callout">
+        <h3>Verdt å vite</h3>
+        <ul>
+          <li>Funnsteder for sårbare arter kan være skjult eller gjort upresise med vilje.</li>
+          <li>Et funn viser hvor noen har rapportert arten — ikke at den står der i dag.</li>
+          <li>En observasjon i en database er ingen artsbestemmelse. Sjekk alltid selv før du
+              plukker og spiser noe.</li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
 </main>
 
-<footer>
-  <p>
-    Data fra <a href="https://artskart.artsdatabanken.no/" rel="noopener">Artskart</a> (Artsdatabanken),
-    som publiserer observasjonene fra <a href="https://artsobservasjoner.no/" rel="noopener">Artsobservasjoner</a>.
-    Lisens CC BY 4.0. Kart: OpenStreetMap.
-  </p>
-  <p>
-    Funnsteder for sårbare arter kan være skjult eller upresise i kildedataene.
-    Sjekk alltid selv før du plukker og spiser noe.
-    <a href="https://github.com/Ragnhild/soppenogsant" rel="noopener">Kildekode</a>.
-  </p>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div>
+      <p class="footer-brand"><span aria-hidden="true">🍄</span> Sopp og sånt</p>
+      <p>Et lite oppslagsverktøy for norske artsobservasjoner.</p>
+    </div>
+    <div>
+      <h3>Datakilder</h3>
+      <ul>
+        <li><a href="https://artskart.artsdatabanken.no/" rel="noopener">Artskart</a></li>
+        <li><a href="https://artsobservasjoner.no/" rel="noopener">Artsobservasjoner</a></li>
+        <li><a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Prosjektet</h3>
+      <ul>
+        <li><a href="https://github.com/Ragnhild/soppenogsant" rel="noopener">Kildekode</a></li>
+        <li><a href="https://artskart.artsdatabanken.no/publicapi/swagger" rel="noopener">API-dokumentasjon</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap footer-legal">
+    <p>Data © Artsdatabanken, CC BY 4.0. Kart © OpenStreetMap-bidragsytere. Koden er MIT-lisensiert.</p>
+  </div>
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"

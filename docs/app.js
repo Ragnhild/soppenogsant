@@ -540,6 +540,7 @@ const PRESETS = {
   "sopp-bodo": { group: "9", fylke: "18", kommune: "1804" },
   "steinsopp-trondelag": { species: "steinsopp", fylke: "50" },
   "traktkantarell": { species: "traktkantarell" },
+  "rodlistet-sopp": { group: "9", fylke: "18", redlisted: true },
 };
 
 function applyPreset(name) {
@@ -552,9 +553,10 @@ function applyPreset(name) {
   fillKommuner(preset.fylke || "", preset.kommune);
   el("from").value = "";
   el("to").value = "";
-  el("imagesOnly").checked = false;
-  el("redlisted").checked = false;
+  el("imagesOnly").checked = Boolean(preset.imagesOnly);
+  el("redlisted").checked = Boolean(preset.redlisted);
   runSearch();
+  document.getElementById("resultat").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 /* ---------- search ---------- */
